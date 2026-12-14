@@ -1,51 +1,78 @@
-# Python OOP Projects
+# GUI Digital Calculator (Python OOP)
 
-A collection of Object-Oriented Programming (OOP) course projects written in Python, emphasizing clean architecture, separation of concerns, unit testing, and thorough documentation.
+An Object-Oriented desktop calculator written in Python with a Tkinter interface, where **the arithmetic engine lives in its own package and knows nothing about the UI**.
 
 ---
 
-## Projects
+## Features
 
-### 1. [GUI Digital Calculator](./Project1_GUI_Calculator)
+- Addition (`+`), subtraction (`-`), multiplication (`×`), and division (`÷`)
+- Number buttons `0–9`, decimal point, sign toggle (`+/-`), clear (`C`), and backspace
+- Two-line display showing the running expression and the current value
+- Chained operations (`2 + 3 + 4 =`) and consecutive operator replacement (`5 + × 3 =` → `15`)
+- Graceful error handling for division by zero, invalid input, and numeric overflow
+- Full keyboard support, plus a `--console` front end that reuses the same engine
+- Zero external dependencies (Python 3.8+ standard library & Tkinter only)
 
-An Object-Oriented desktop calculator built with Python and Tkinter where the arithmetic engine lives in its own package (`calculator/engine.py`) and is completely decoupled from the UI (`calculator/gui.py`), allowing a console front end (`calculator/cli.py`) to reuse the exact same engine.
+---
 
-**Key Highlights:**
-- **OOP Architecture:** Abstraction (`Operation`), Inheritance (`Add`, `Subtract`, `Multiply`, `Divide`, `CalculatorError`), Polymorphism, Encapsulation, and Separation of Concerns.
-- **Interfaces:** Desktop GUI (Tkinter) with full keyboard support, plus a `--console` mode.
-- **Zero External Dependencies:** Uses only the Python standard library (Python 3.8+).
-- **Tested:** 87 unit tests covering operations, chained operations, number entry, formatting, error paths, and UI decoupling.
-- **Documentation:** Includes UML class diagram (`.png`, `.pdf`, `.dot`), user guide, test cases, and design notes in [`Project1_GUI_Calculator/docs/`](./Project1_GUI_Calculator/docs).
-
-#### Quick Start
+## Quick Start
 
 ```bash
-cd Project1_GUI_Calculator
-
 # Run the GUI calculator
 python main.py
 
 # Run the console version
 python main.py --console
 
-# Run the test suite
+# Run the unit tests
 python -m unittest discover -s tests -v
 ```
 
-For full details, keyboard shortcuts, and architecture notes, see [Project1_GUI_Calculator/README.md](./Project1_GUI_Calculator/README.md).
+*(On macOS/Linux, use `python3` if needed.)*
 
 ---
 
-## Repository Structure
+## Project Structure
 
 ```text
 python-oop-projects-/
-├── README.md
-└── Project1_GUI_Calculator/
-    ├── main.py
-    ├── run_tests.bat
-    ├── README.md
-    ├── calculator/
-    ├── tests/
-    └── docs/
+├── main.py                     # Application entry point (GUI or --console)
+├── calculator/
+│   ├── __init__.py             # Package exports
+│   ├── errors.py               # CalculatorError and subclasses
+│   ├── operations.py           # Abstract Operation + Add, Subtract, Multiply, Divide
+│   ├── engine.py               # Calculator state, input handling, and evaluation
+│   ├── gui.py                  # CalculatorGUI (Tkinter window, buttons, events)
+│   └── cli.py                  # Console front end reusing Calculator
+└── tests/
+    ├── __init__.py
+    ├── test_operations.py      # Unit tests for Operation subclasses & registry
+    └── test_engine.py          # Unit tests for Calculator engine & edge cases
 ```
+
+---
+
+## OOP Architecture
+
+| Concept | Location | Role |
+| --- | --- | --- |
+| **Abstraction** | `calculator/operations.py` (`Operation`) | Declares `execute(left, right)` without exposing implementation details. |
+| **Inheritance** | `Add`, `Subtract`, `Multiply`, `Divide`, `CalculatorError` | Concrete subclasses overriding `execute()` and specific error types. |
+| **Polymorphism** | `Calculator.set_operator()` / `Calculator.equals()` | Engine stores an `Operation` and calls `execute()` uniformly. |
+| **Encapsulation** | `Calculator` (`calculator/engine.py`) | Private state (`_entry`, `_accumulator`, `_pending`) exposed via read-only properties and public methods. |
+| **Separation of Concerns** | `engine.py` vs `gui.py` / `cli.py` | Engine has zero Tkinter imports (verified by tests) and powers both GUI and CLI. |
+
+---
+
+## Keyboard Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `0`–`9` | Digit input |
+| `.` or `,` | Decimal point |
+| `+`, `-`, `*`, `/` | Operators |
+| `x` or `X` | Multiply (alternative to `*`) |
+| `Enter` or `=` | Evaluate (`=`) |
+| `Backspace` | Delete last digit |
+| `Esc` or `Delete` | Clear |
